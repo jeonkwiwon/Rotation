@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>의장3A그룹 로테이션</title>
+<style>
+:root{--bg:#f4f4f2;--card:#fff;--tx:#1c1c1a;--mu:#6b6b66;--bd:#cfcfc8;--hold:#e4e4e0;--rh:#1d4ed8;--lh:#dc2626;--rht:#eff4ff;--lht:#fff1f1;--hi:#fde68a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1a18;--card:#262624;--tx:#eee;--mu:#9a9a94;--bd:#454542;--hold:#33332f;--rh:#6ea0ff;--lh:#ff7b7b;--rht:#1b2740;--lht:#3d1f1f;--hi:#5c4a10}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:12px}
+h1{font-size:18px;text-align:center;margin:4px 0 10px}
+.tabs{display:flex;gap:5px;overflow-x:auto;margin-bottom:8px;padding-bottom:2px}
+.tabs button{flex:0 0 auto;padding:8px 11px}.tabs button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.bar{display:flex;gap:6px;margin-bottom:10px}
+button{flex:1;padding:10px 6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;font-size:13px}
+button.p{background:#2563eb;color:#fff;border-color:#2563eb}
+.hd,.row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.hd div{text-align:center;font-weight:800;font-size:14px;padding:5px;border-radius:6px;color:#fff}
+.hd .r{background:var(--rh)}.hd .l{background:var(--lh)}
+.cell{border:1px solid var(--bd);border-left-width:5px;border-radius:8px;padding:6px;min-height:62px;display:flex;flex-direction:column;gap:4px}
+.cell.r{background:var(--rht);border-left-color:var(--rh)}.cell.l{background:var(--lht);border-left-color:var(--lh)}
+.cell.hold{filter:saturate(.4);opacity:.85}.cell.empty{border:none;background:none}
+.cell.over{background:var(--hi)!important}
+.st{font-size:11px;color:var(--mu)}.st b{font-size:13px}.r .st b{color:var(--rh)}.l .st b{color:var(--lh)}
+.sn{font-weight:800;color:var(--tx);padding:0 2px;border-bottom:1px dashed var(--mu)}
+.nm{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.chip{flex:1;text-align:center;font-weight:700;font-size:15px;padding:6px 2px;border-radius:6px;background:var(--card);user-select:none;-webkit-user-select:none;cursor:pointer}
+.mk{font-size:12px;min-width:30px;text-align:right}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:flex-end;justify-content:center}.pop{background:var(--card);width:100%;max-width:520px;max-height:85%;overflow:auto;border-radius:14px 14px 0 0;padding:12px}.pt{font-weight:800;text-align:center;margin-bottom:8px}.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pg button{padding:8px 2px;font-weight:700;font-size:14px}.pg button small{display:block;font-size:10px;color:var(--mu);font-weight:400}.pg button.cur{border-color:#2563eb;background:var(--hi)}.pi{display:flex;gap:6px;margin:10px 0 6px}.pi input{flex:2;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:14px}.pop>button{width:100%}
+.ghost{position:fixed;pointer-events:none;z-index:99;background:#2563eb;color:#fff;padding:8px 14px;border-radius:8px;font-weight:700;opacity:.92}
+.note{font-size:11px;color:var(--mu);margin-top:10px;line-height:1.6}
+</style></head><body>
+<div class="tabs" id="tabs"></div>
+<div class="bar"><button class="p" id="auto">▶ 이전 분기에서 자동 계산</button><button id="und">↩ 되돌리기</button><button id="rst">전체 초기화</button></div>
+<div class="bar"><button class="p" id="img">📷 사진 저장 · 카톡 전송</button><button id="lnk">💬 카톡으로 링크 보내기</button></div>
+<div class="bar"><button id="htm">📄 index.html 파일 다운로드</button></div>
+<div id="cap" style="padding:8px"><h1 id="ttl"></h1><div class="hd"><div class="r">RH</div><div class="l">LH</div></div>
+<div id="g"></div></div>
+<div class="note">※ 이름을 누르면 반 전체 이름이 팝업으로 뜨고, 고르면 그 사람과 자리가 서로 바뀝니다. ST 번호(밑줄)를 탭하면 칸마다 따로 수정됩니다.<br>
+※ ①~⑦은 번호 순으로 이동. ■는 덕트R(■) → 리어B/K RH(■■) → 가프레임 LH(■■■), ★는 매트(★) → 가프레임 RH(★★) 순으로 이동. HOLD와 체인지레버 자리는 고정.<br>
+※ 분기마다 따로 저장됩니다. 자동 계산은 바로 앞 분기 배치를 기준으로 현재 분기를 덮어씁니다.</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const D=[['가프레임',1,'R','황근영','★★'],['가프레임',1,'L','이강석','■■■'],
+['브레이크파이프',3,'R','박대원',''],['브레이크파이프',3,'L','안종국',''],
+['브레이크파이프',5,'R','김형삼',''],['브레이크파이프',5,'L','강민석',''],
+['방열판',7,'R','김두열',''],['방열판',7,'L','한명성',''],
+['언더1/2',2,'R','박정민',''],['언더1/2',2,'L','이성로',''],
+['언더3/4',4,'R','박궁열',''],['언더3/4',4,'L','박세용',''],
+['워셔탱크',0,'H','오태경',''],['필러넥',6,'R','김형수',''],
+['리어B/K',0,'F','전덕배','■■'],['리어B/K',6,'L','정남호',''],
+['덕트',0,'H','홍은정',''],['프런트B/K',0,'H','이병환',''],
+['체인지레버',0,'F','김정남',''],['덕트',8,'R','최준영','■'],
+[null],['매트',8,'L','장수명','★']];
+const GR=[0,0,1,1,1,1,2,2,3,3,4,4,5,6,7,7,8,9,10,11,-1,12];
+const S=D.map((d,i)=>d[0]?{i,st:d[0],n:d[1],sd:d[2],mk:d[4],name:d[3],g:GR[i]}:{i,empty:1});
+const C='①②③④⑤⑥⑦⑧';
+const FIX={2:'60st',3:'60st',4:'61st',5:'61st',6:'62st-63st',7:'62st-63st'};
+const P=[[26,9],[26,12],[27,3],[27,6],[27,9],[27,12]];
+const base=()=>S.map(s=>s.name);
+function rot(names){
+ const nn=names.slice();
+ const find=(n,sd)=>S.findIndex(s=>s.n==n&&s.sd==sd);
+ for(let n=1;n<=7;n++)for(const sd of['R','L'])nn[find(n+1,sd)]=names[find(n,sd)];
+ for(const ch of['■','★']){
+  const sl=S.filter(s=>!s.empty&&s.mk&&s.mk[0]==ch).sort((x,y)=>x.mk.length-y.mk.length);
+  for(let i=0;i<sl.length-1;i++)nn[sl[i+1].i]=names[sl[i].i]}
+ return nn}
+function fresh(){const d=[base()];for(let i=1;i<P.length;i++)d.push(rot(d[i-1]));return{cur:0,data:d,v3:1,v4:1,nums:S.map((x,i)=>x.empty?null:(FIX[i]||([59,60,61,62,63,64,65,66,67,68,69,70,71][x.g]+'st')))}}
+let st=fresh(),hist=[];
+function save(){try{localStorage.setItem('rot3a_v2',JSON.stringify(st))}catch(e){}}
+function load(){try{const v=JSON.parse(localStorage.getItem('rot3a_v2'));if(!v&&window.PRESET){st=window.PRESET;return}if(v&&v.data&&v.data.length==P.length&&v.nums){if(v.nums.length==13)v.nums=S.map(x=>x.empty?null:v.nums[x.g]);if(v.nums.length==S.length){if(!v.v3){v.nums=v.nums.map(n=>typeof n=='number'?n+'st':n);for(const i in FIX)v.nums[i]=FIX[i];v.v3=1}st=v}}}catch(e){}}
+function snap(){hist.push(JSON.stringify(st));if(hist.length>40)hist.shift()}
+const names=()=>st.data[st.cur];
+function render(){
+ document.getElementById('ttl').textContent='의장3A그룹 로테이션 ('+P[st.cur][0]+'년 '+P[st.cur][1]+'월)';
+ const t=document.getElementById('tabs');t.innerHTML='';
+ P.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0]+'년 '+p[1]+'월';if(i==st.cur)b.className='on';b.onclick=()=>{st.cur=i;save();render()};t.appendChild(b)});
+ document.getElementById('auto').style.display=st.cur?'':'none';
+ const g=document.getElementById('g');g.innerHTML='';
+ for(let r=0;r<S.length;r+=2){
+  const row=document.createElement('div');row.className='row';
+  for(const k of[r,r+1]){const s=S[k];const c=document.createElement('div');
+   if(s.empty){c.className='cell empty';row.appendChild(c);continue}
+   const num=s.n?C[s.n-1]+(s.n==6||s.n==8?s.sd:''):(s.sd=='H'?'HOLD':'');
+   c.className='cell '+(k%2?'l':'r')+(s.sd=='H'?' hold':'');c.dataset.i=k;
+   c.innerHTML='<div class="st"><span class="sn" data-g="'+k+'">'+st.nums[k]+'</span> · '+s.st+' <b>'+num+'</b></div><div class="nm"><div class="chip" data-i="'+k+'">'+names()[k]+'</div><div class="mk">'+s.mk+'</div></div>';
+   row.appendChild(c)}
+  g.appendChild(row)}
+}
+function swap(a,b){if(a==b)return;snap();const n=names();[n[a],n[b]]=[n[b],n[a]];save();render()}
+const INTERN=['인턴1','인턴2','인턴3','인턴4'];
+function assign(k,n){const j=names().indexOf(n);if(j>=0){swap(k,j);return}
+ snap();const old=names()[k];if(!st.bench)st.bench={};const bn=st.bench[st.cur]=st.bench[st.cur]||[];
+ const bi=bn.indexOf(n);if(bi>=0)bn.splice(bi,1);
+ if(old&&!INTERN.includes(old)&&!bn.includes(old))bn.push(old);
+ names()[k]=n;save();render()}
+function pick(k){
+ const ov=document.createElement('div');ov.className='ov';
+ const bench=(st.bench&&st.bench[st.cur])||[];
+ const where=n=>{const p=names().indexOf(n);return p>=0?S[p].st+' '+(p%2?'LH':'RH'):'대기'};
+ const sec=(t,arr)=>arr.length?'<div class="pt" style="margin-top:10px;font-size:13px">'+t+'</div><div class="pg">'+arr.map(n=>'<button data-n="'+n+'">'+n+'<small>'+where(n)+'</small></button>').join('')+'</div>':'';
+ const extra=sec('인턴',INTERN)+sec('빠진 사람 (대기)',bench);
+ const list=names().map((n,j)=>({n,j})).filter(o=>!S[o.j].empty&&o.n&&!INTERN.includes(o.n)).sort((a,b)=>a.n.localeCompare(b.n,'ko'));
+ ov.innerHTML='<div class="pop"><div class="pt">'+S[k].st+' ('+(k%2?'LH':'RH')+') · 이름 선택</div><div class="pg">'+list.map(o=>'<button data-j="'+o.j+'" class="'+(o.j==k?'cur':'')+'">'+o.n+'<small>'+S[o.j].st+' '+(o.j%2?'LH':'RH')+'</small></button>').join('')+'</div>'+extra+'<div class="pi"><input id="pin" placeholder="직접 입력"><button id="pok">확인</button></div><button id="pcl">닫기</button></div>';
+ ov.onclick=e=>{
+  if(e.target==ov||e.target.id=='pcl'){ov.remove();return}
+  const nb=e.target.closest('button[data-n]');if(nb){assign(k,nb.dataset.n);ov.remove();return}
+  const b=e.target.closest('button[data-j]');
+  if(b){swap(k,+b.dataset.j);ov.remove();return}
+  if(e.target.id=='pok'){const v=ov.querySelector('#pin').value.trim();if(v)assign(k,v);ov.remove()}};
+ document.body.appendChild(ov)}
+document.addEventListener('click',e=>{const ch=e.target.closest('.chip');if(ch)pick(+ch.dataset.i)});
+function editable(el,done){el.contentEditable='true';el.focus();
+ const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);
+ el.onblur=()=>{done(el.textContent.trim());render()};
+ el.onkeydown=ev=>{if(ev.key=='Enter'){ev.preventDefault();el.blur()}}}
+document.addEventListener('click',e=>{const sn=e.target.closest('.sn');if(!sn)return;const g=+sn.dataset.g;
+ editable(sn,v=>{let n=v.replace(/\s/g,'');if(/^\d+$/.test(n))n+='st';if(n&&n!=st.nums[g]){snap();st.nums[g]=n;save()}})});
+document.getElementById('auto').onclick=()=>{if(!st.cur)return;snap();st.data[st.cur]=rot(st.data[st.cur-1]);save();render()};
+document.getElementById('und').onclick=()=>{const h=hist.pop();if(!h)return;st=JSON.parse(h);save();render()};
+document.getElementById('rst').onclick=()=>{if(!window._c){window._c=1;this.textContent;document.getElementById('rst').textContent='한 번 더 누르면 초기화';setTimeout(()=>{window._c=0;document.getElementById('rst').textContent='전체 초기화'},3000);return}
+ window._c=0;document.getElementById('rst').textContent='전체 초기화';snap();const c=st.cur;st=fresh();st.cur=c;save();render()};
+
+const LINK='https://claude.ai/artifact/XGVnjJtu23s6y28XRr3Lz2';
+function overlay(html){const ov=document.createElement('div');ov.className='ov';ov.innerHTML='<div class="pop">'+html+'<button id="pcl">닫기</button></div>';ov.onclick=e=>{if(e.target==ov||e.target.id=='pcl')ov.remove()};document.body.appendChild(ov)}
+document.getElementById('img').onclick=async()=>{
+ const b=document.getElementById('img'),old=b.textContent;b.textContent='사진 만드는 중…';
+ try{
+  const cv=await html2canvas(document.getElementById('cap'),{scale:2,backgroundColor:getComputedStyle(document.body).backgroundColor});
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  const name='의장3A_로테이션_'+P[st.cur][0]+'년'+P[st.cur][1]+'월.png';
+  const file=new File([blob],name,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name=='AbortError')return}}
+  let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:blob});return}catch(e){if(e&&e.code=='declined')return}}
+  overlay('<div class="pt">사진을 길게 눌러 저장한 뒤 카톡으로 보내세요</div><img src="'+cv.toDataURL('image/png')+'" style="width:100%;border-radius:8px">');
+ }catch(e){overlay('<div class="pt">사진을 만들지 못했어요. 화면을 캡처해서 보내주세요.</div>')}
+ finally{b.textContent=old}};
+document.getElementById('lnk').onclick=async()=>{
+ const b=document.getElementById('lnk');
+ try{if(navigator.share){await navigator.share({text:'의장3A그룹 로테이션 '+LINK});return}}catch(e){if(e&&e.name=='AbortError')return}
+ try{await navigator.clipboard.writeText(LINK);b.textContent='✅ 링크 복사됨 · 카톡에 붙여넣기';try{window.open('kakaotalk://launch','_blank')}catch(e){}setTimeout(()=>b.textContent='💬 카톡으로 링크 보내기',3500)}
+ catch(e){overlay('<div class="pt">아래 링크를 복사해 보내세요</div><input readonly value="'+LINK+'" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)">')}};
+
+document.getElementById('htm').onclick=async()=>{
+ const b=document.getElementById('htm');
+ const name='index.html';
+ const preset='<script>window.PRESET='+JSON.stringify(st).replace(/</g,'\\u003c')+';<\/script>\n';
+ let html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+ html=html.replace('<script src="https://cdnjs',preset+'<script src="https://cdnjs');
+ const blob=new Blob([html],{type:'text/html'});
+ let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
+ if(dl){try{await dl.save({filename:name,data:blob});return}catch(e){if(e&&e.code=='declined')return}}
+ try{const f=new File([blob],name,{type:'text/html'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name=='AbortError')return}
+ overlay('<div class="pt">이 환경에서는 파일 저장이 막혀 있어요. 링크 버튼이나 사진 버튼을 이용해 주세요.</div>')};
+load();if(!st.v4){for(let i=1;i<P.length;i++)st.data[i]=rot(st.data[i-1]);st.v4=1;save()}render();
+</script></body></html>
